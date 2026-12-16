@@ -1,0 +1,12 @@
+@page
+@model StudentProfileModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Student")]
+@{
+	ViewData["Title"] = "Student profile";
+}
+<h1>Student profile</h1><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+@if (Model.AcademicDetails is { } academic)
+{
+	<section class="card card-body mb-4"><h2 class="h5">Academic details</h2><dl class="row mb-0"><dt class="col-sm-3">Student number</dt><dd class="col-sm-9">@academic.StudentNumber</dd><dt class="col-sm-3">Program</dt><dd class="col-sm-9">@academic.Program</dd><dt class="col-sm-3">Department</dt><dd class="col-sm-9">@academic.Department</dd><dt class="col-sm-3">Faculty</dt><dd class="col-sm-9">@academic.Faculty</dd><dt class="col-sm-3">GPA</dt><dd class="col-sm-9">@academic.Gpa</dd></dl></section>
+}
+<form method="post" asp-page-handler="Update" class="card card-body mb-4"><h2 class="h5">Editable profile details</h2><div class="row"><div class="col-md-4 mb-3"><label asp-for="Input.CurrentSemester" class="form-label"></label><input asp-for="Input.CurrentSemester" class="form-control" /><span asp-validation-for="Input.CurrentSemester" class="text-danger"></span></div><div class="col-md-4 mb-3"><label asp-for="Input.LanguageLevel" class="form-label"></label><input asp-for="Input.LanguageLevel" class="form-control" /></div><div class="col-md-4 mb-3"><label asp-for="Input.Cv" class="form-label"></label><input asp-for="Input.Cv" class="form-control" /></div></div><button class="btn btn-primary">Update profile</button></form><div class="row"><div class="col-md-6"><h2 class="h5">Completed courses</h2><ul>@foreach (var course in Model.CompletedCourses) { <li>@course</li> }</ul><form method="post" asp-page-handler="Course" class="d-flex gap-2"><partial name="_OptionSelect" model='new OptionSelect("courseId", "Select course", Model.CourseOptions)' /><button class="btn btn-outline-primary">Record course</button></form></div><div class="col-md-6"><h2 class="h5">Skills and interests</h2><ul>@foreach (var skill in Model.Skills) { <li>@skill</li> }</ul><form method="post" asp-page-handler="Skill" class="d-flex gap-2 mb-3"><partial name="_OptionSelect" model='new OptionSelect("skillId", "Select skill", Model.SkillOptions)' /><button class="btn btn-outline-primary">Add skill</button></form><form method="post" asp-page-handler="Interest" class="d-flex gap-2"><input name="interest" class="form-control" placeholder="Interest" required /><button class="btn btn-outline-primary">Add interest</button></form></div></div>

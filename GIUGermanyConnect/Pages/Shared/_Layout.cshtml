@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>@ViewData["Title"] - GIU Germany Connect</title>
+	<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header>
+	<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+		<div class="container">
+			<a class="navbar-brand" asp-page="/Index">GIU Germany Connect</a>
+			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+			<div class="collapse navbar-collapse" id="mainNav">
+				<ul class="navbar-nav me-auto">
+					<li class="nav-item"><a class="nav-link" asp-page="/Index">Home</a></li>
+					@if (User.Identity?.IsAuthenticated == true)
+					{
+						<li class="nav-item"><a class="nav-link" asp-page="/Account/Profile">My profile</a></li>
+						<li class="nav-item"><a class="nav-link" asp-page="/Notifications/Index">Notifications</a></li>
+						@if (User.IsInRole("Student")) { <li class="nav-item"><a class="nav-link" asp-page="/Student/Profile">Student profile</a></li> }
+						@if (User.IsInRole("Student")) { <li class="nav-item"><a class="nav-link" asp-page="/Student/Opportunities">Opportunities</a></li> }
+						@if (User.IsInRole("Student")) { <li class="nav-item"><a class="nav-link" asp-page="/Student/Interviews">Interviews</a></li> }
+						@if (User.IsInRole("System Admin")) { <li class="nav-item"><a class="nav-link" asp-page="/Admin/Index">Admin</a></li> }
+						@if (User.IsInRole("System Admin")) { <li class="nav-item"><a class="nav-link" asp-page="/Academic/Index">Academic catalogue</a></li> }
+						@if (User.IsInRole("Cooperation Coordinator")) { <li class="nav-item"><a class="nav-link" asp-page="/Cooperation/Index">Cooperation</a></li> }
+						@if (User.IsInRole("Program Coordinator")) { <li class="nav-item"><a class="nav-link" asp-page="/Programs/Index">Programs</a></li> }
+						@if (User.IsInRole("Cooperation Coordinator") || User.IsInRole("Program Coordinator")) { <li class="nav-item"><a class="nav-link" asp-page="/Dashboard/Index">Dashboard</a></li> }
+						@if (User.IsInRole("GIU Academic") || User.IsInRole("Partner Professor")) { <li class="nav-item"><a class="nav-link" asp-page="/Research/Index">Research</a></li> }
+						@if (User.IsInRole("Partner Professor")) { <li class="nav-item"><a class="nav-link" asp-page="/Partner/Visits">My visits</a></li> }
+						@if (User.IsInRole("Topic Provider")) { <li class="nav-item"><a class="nav-link" asp-page="/Research/ThesisTopics">Thesis topics</a></li> }
+					}
+				</ul>
+				<div class="d-flex align-items-center gap-2">
+					@if (User.Identity?.IsAuthenticated == true)
+					{
+						@if (User.FindFirst("ProfilePicturePath")?.Value is string picturePath)
+						{
+							<img src="@picturePath" alt="Profile picture" class="nav-profile-picture" />
+						}
+						else
+						{
+							<span class="nav-profile-placeholder">@(User.Identity?.Name?.FirstOrDefault())</span>
+						}
+						<span class="text-white">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+						<form method="post" asp-page="/Account/Logout"><button class="btn btn-light btn-sm">Log out</button></form>
+					}
+					else
+					{
+						<a class="btn btn-light btn-sm" asp-page="/Account/Login">Log in</a>
+						<a class="btn btn-outline-light btn-sm" asp-page="/Account/Register">Register</a>
+					}
+				</div>
+			</div>
+		</div>
+	</nav>
+</header>
+<div class="container">
+	@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+	@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+	<main role="main" class="pb-4">@RenderBody()</main>
+</div>
+<footer class="border-top text-muted py-3"><div class="container">&copy; 2026 - GIU Germany Connect</div></footer>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

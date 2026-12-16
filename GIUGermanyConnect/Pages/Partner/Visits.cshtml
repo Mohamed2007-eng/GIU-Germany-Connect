@@ -1,0 +1,23 @@
+@page
+@model PartnerVisitsModel
+@{
+	ViewData["Title"] = "Professor visits";
+}
+<h1>Professor visits</h1>
+<p>Request a visit and review its status and published agenda.</p>
+<form method="post" asp-page-handler="Request" class="card card-body mb-4">
+	<h2 class="h5">Request a visit</h2>
+	<label class="form-label" for="agreementId">Cooperation agreement</label>
+	<select id="agreementId" name="agreementId" class="form-select mb-2" required><option value="">Select an agreement</option>@foreach (var agreement in Model.Agreements) { <option value="@agreement.Id">@agreement.Title (ID @agreement.Id)</option> }</select>
+	<label class="form-label" for="facultyId">Host faculty</label>
+	<select id="facultyId" name="facultyId" class="form-select mb-2" required><option value="">Select a faculty</option>@foreach (var faculty in Model.Faculties) { <option value="@faculty.Id">@faculty.Name</option> }</select>
+	<div class="row"><div class="col-md-6"><label class="form-label" for="startDate">Start date</label><input id="startDate" name="startDate" type="date" class="form-control mb-2" required /></div><div class="col-md-6"><label class="form-label" for="endDate">End date</label><input id="endDate" name="endDate" type="date" class="form-control mb-2" required /></div></div>
+	<label class="form-label" for="purpose">Purpose</label><textarea id="purpose" name="purpose" maxlength="300" class="form-control mb-2" required></textarea>
+	<button class="btn btn-primary align-self-start">Submit request</button>
+</form>
+<h2 class="h4">My visit requests</h2>
+<table class="table table-striped"><thead><tr><th>Purpose</th><th>Dates</th><th>Status</th><th>Agenda</th></tr></thead><tbody>@if (Model.Visits.Count == 0) { <tr><td colspan="4" class="text-muted">No visits yet.</td></tr> }
+@foreach (var visit in Model.Visits) { <tr><td>@visit.Purpose</td><td>@visit.StartDate.ToShortDateString() – @visit.EndDate.ToShortDateString()</td><td><partial name="_StatusBadge" model="visit.Status" /></td><td><a asp-page="/Partner/Visits" asp-route-visitId="@visit.Id">View agenda</a></td></tr> }
+</tbody></table>
+@if (Model.VisitId is not null) { <h2 class="h5">Agenda for visit @Model.VisitId</h2><table class="table table-sm"><thead><tr><th>#</th><th>Activity</th><th>Date and time</th><th>Location</th><th>Audience</th></tr></thead><tbody>@if (Model.Agenda.Count == 0) { <tr><td colspan="5" class="text-muted">No agenda items yet.</td></tr> }
+@foreach (var item in Model.Agenda) { <tr><td>@item.Sequence</td><td>@item.Type: @item.Title</td><td>@item.DateTime</td><td>@item.Location</td><td>@item.Audience</td></tr> }</tbody></table> }

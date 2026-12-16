@@ -1,0 +1,17 @@
+# Build output and IDE files
+bin/
+obj/
+.vs/
+*.user
+
+# Uploaded profile pictures
+**/wwwroot/uploads/
+
+# Database files and backups
+*.mdf
+*.ldf
+*.bak
+
+# Local secrets
+appsettings.Local.json
+.env

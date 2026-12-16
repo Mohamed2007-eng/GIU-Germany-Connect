@@ -1,0 +1,24 @@
+@page
+@model NotificationsIndexModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@{
+	ViewData["Title"] = "Notifications";
+}
+<h1>Notifications</h1>
+@if (User.IsInRole("System Admin"))
+{
+	<form method="post" asp-page-handler="Send" class="card card-body mb-4">
+		<h2 class="h5">Send notification</h2>
+		<partial name="_OptionSelect" model='new OptionSelect("recipientId", "Select recipient", Model.Recipients)' />
+		<textarea name="message" class="form-control mb-2" placeholder="Message" required></textarea>
+		<div class="row"><div class="col"><input name="category" class="form-control mb-2" placeholder="Category" required /></div><div class="col"><select name="urgency" class="form-select mb-2"><option>Normal</option><option>High</option><option>Low</option></select></div></div>
+		<button class="btn btn-primary">Send notification</button>
+	</form>
+}
+<form method="post" asp-page-handler="ReadAll" class="mb-3"><button class="btn btn-outline-secondary">Mark all as read</button></form>
+<table class="table table-striped"><thead><tr><th>Message</th><th>Category</th><th>Urgency</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody>@if (Model.Items.Count == 0) { <tr><td colspan="6" class="text-muted">No notifications yet.</td></tr> }
+@foreach (var notification in Model.Items)
+{
+	<tr class="@(notification.IsRead ? string.Empty : "table-warning")"><td>@notification.Message</td><td>@notification.Category</td><td>@notification.Urgency</td><td>@notification.Timestamp</td><td>@(notification.IsRead ? "Read" : "Unread")</td><td>@if (!notification.IsRead) { <form method="post" asp-page-handler="Read"><input type="hidden" name="notificationId" value="@notification.Id" /><button class="btn btn-sm btn-outline-primary">Mark read</button></form> }</td></tr>
+}
+</tbody></table>

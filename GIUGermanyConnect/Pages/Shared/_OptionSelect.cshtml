@@ -1,0 +1,2 @@
+@model OptionSelect
+<select id="@Model.Id" name="@Model.Name" class="form-select mb-2" aria-label="@Model.Placeholder" required="@Model.Required"><option value="">@Model.Placeholder</option>@foreach (var option in Model.Options) { <option value="@option.Id" selected="@(option.Id == Model.Selected)">@option.Name</option> }</select>

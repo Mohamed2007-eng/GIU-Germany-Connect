@@ -1,0 +1,9 @@
+@page
+@model StudentInterviewsModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Student")]
+@{
+	ViewData["Title"] = "Interviews and participations";
+}
+<h1>Interviews and participations</h1><h2 class="h5">Interviews</h2><table class="table"><thead><tr><th>Opportunity</th><th>Date</th><th>Time</th><th>Mode</th><th>Timing</th><th>Outcome</th></tr></thead><tbody>@if (Model.Interviews.Count == 0) { <tr><td colspan="6" class="text-muted">No interviews yet.</td></tr> }
+@foreach (var interview in Model.Interviews) { <tr><td>@interview.Opportunity</td><td>@interview.Date.ToShortDateString()</td><td>@interview.Time</td><td>@interview.Mode</td><td>@interview.Timing</td><td><partial name="_StatusBadge" model="interview.Outcome" /></td></tr> }</tbody></table><h2 class="h5 mt-4">Participations</h2><table class="table"><thead><tr><th>Opportunity</th><th>Type</th><th>Start</th><th>End</th><th>Status</th></tr></thead><tbody>@if (Model.Participations.Count == 0) { <tr><td colspan="5" class="text-muted">No participations yet.</td></tr> }
+@foreach (var participation in Model.Participations) { <tr><td>@participation.Opportunity</td><td>@participation.Type</td><td>@participation.StartDate.ToShortDateString()</td><td>@participation.EndDate.ToShortDateString()</td><td><partial name="_StatusBadge" model="participation.Status" /></td></tr> }</tbody></table>

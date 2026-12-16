@@ -1,0 +1,47 @@
+@page
+@model AdminIndexModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "SystemAdmin")]
+@{
+	ViewData["Title"] = "System administration";
+}
+<h1>System administration</h1><p>Manage people and account status.</p><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<section class="card card-body mb-4"><h2 class="h5">Create role-specific account</h2><form method="post" asp-page-handler="CreateAccount" class="row g-2">
+	<div class="col-md-4"><label class="form-label" asp-for="Input.RoleName">Role</label><select class="form-select" asp-for="Input.RoleName"><option>Student</option><option>GIU Academic</option><option>Cooperation Coordinator</option><option>Program Coordinator</option><option>Partner Professor</option><option>Company Representative</option><option>Topic Provider</option><option>System Admin</option></select></div>
+	<div class="col-md-4" data-roles="Topic Provider"><label class="form-label" asp-for="Input.TopicProviderType">The topic provider is a</label><select class="form-select" asp-for="Input.TopicProviderType"><option value="">Select type</option><option>GIU Academic</option><option>Partner Professor</option><option>Company Representative</option></select></div>
+	<div class="col-md-4"><label class="form-label" asp-for="Input.FullName">Full name</label><input class="form-control" asp-for="Input.FullName" required /></div><div class="col-md-4"><label class="form-label" asp-for="Input.Email">Email</label><input class="form-control" asp-for="Input.Email" type="email" required /></div>
+	<div class="col-md-4"><label class="form-label" asp-for="Input.Phone">Phone</label><input class="form-control" asp-for="Input.Phone" /></div><div class="col-md-4"><label class="form-label" asp-for="Input.Password">Initial password</label><input class="form-control" asp-for="Input.Password" type="password" minlength="8" required /></div>
+	<div class="col-md-4" data-roles="Student"><label class="form-label" asp-for="Input.StudentNumber">Student number</label><input class="form-control" asp-for="Input.StudentNumber" /></div><div class="col-md-3" data-roles="Student"><label class="form-label" asp-for="Input.CurrentSemester">Semester</label><input class="form-control" asp-for="Input.CurrentSemester" type="number" min="1" max="20" step="1" /></div><div class="col-md-3" data-roles="Student"><label class="form-label" asp-for="Input.Gpa">GPA</label><input class="form-control" asp-for="Input.Gpa" type="number" min="0" max="4" step="0.01" /></div><div class="col-md-3" data-roles="Student"><label class="form-label" asp-for="Input.LanguageLevel">Language level</label><input class="form-control" asp-for="Input.LanguageLevel" /></div><div class="col-md-3" data-roles="Student"><label class="form-label" asp-for="Input.Cv">CV path</label><input class="form-control" asp-for="Input.Cv" /></div><div class="col-md-3" data-roles="Student"><label class="form-label" asp-for="Input.ProgramId">Program</label><partial name="_OptionSelect" model='new OptionSelect("Input.ProgramId", "Select program", Model.Programs, Required: false, Id: "Input_ProgramId")' /></div>
+	<div class="col-md-3" data-roles="GIU Academic|Cooperation Coordinator|Program Coordinator"><label class="form-label" asp-for="Input.AcademicRank">Academic rank</label><input class="form-control" asp-for="Input.AcademicRank" /></div><div class="col-md-3" data-roles="GIU Academic|Cooperation Coordinator|Program Coordinator"><label class="form-label" asp-for="Input.DepartmentId">Department</label><partial name="_OptionSelect" model='new OptionSelect("Input.DepartmentId", "Select department", Model.Departments, Required: false, Id: "Input_DepartmentId")' /></div><div class="col-md-3" data-roles="Partner Professor"><label class="form-label" asp-for="Input.Title">Professor title</label><input class="form-control" asp-for="Input.Title" /></div><div class="col-md-3" data-roles="Partner Professor"><label class="form-label" asp-for="Input.PartnerDepartmentId">Partner department</label><partial name="_OptionSelect" model='new OptionSelect("Input.PartnerDepartmentId", "Select partner department", Model.PartnerDepartments, Required: false, Id: "Input_PartnerDepartmentId")' /></div>
+	<div class="col-md-3" data-roles="Company Representative"><label class="form-label" asp-for="Input.CompanyName">Company name</label><input class="form-control" asp-for="Input.CompanyName" /></div><div class="col-md-3" data-roles="Company Representative"><label class="form-label" asp-for="Input.Sector">Sector</label><input class="form-control" asp-for="Input.Sector" /></div><div class="col-md-3" data-roles="Company Representative"><label class="form-label" asp-for="Input.Position">Position</label><input class="form-control" asp-for="Input.Position" /></div><div class="col-md-3" data-roles="Company Representative"><label class="form-label" asp-for="Input.Location">Location</label><input class="form-control" asp-for="Input.Location" /></div>
+	<div class="col-12"><button class="btn btn-primary">Create account</button></div>
+</form></section>
+<table class="table table-striped"><thead><tr><th>Name</th><th>Email</th><th>Current status</th><th>Role</th><th>Details</th><th>Change status</th></tr></thead><tbody>@if (Model.People.Count == 0) { <tr><td colspan="6" class="text-muted">No people yet.</td></tr> }
+@foreach (var person in Model.People) { <tr><td>@person.FullName</td><td>@person.Email</td><td><partial name="_StatusBadge" model="person.AccountStatus" /></td><td>@person.RoleName</td><td><a asp-page="/Admin/Index" asp-route-selectedPersonId="@person.PersonId">View details</a></td><td><form method="post" asp-page-handler="Status" class="d-flex gap-2"><input type="hidden" name="personId" value="@person.PersonId" /><select name="status" class="form-select form-select-sm"><option>Active</option><option>Inactive</option><option>Suspended</option></select><button class="btn btn-sm btn-primary">Save</button></form></td></tr> }</tbody></table>
+@if (Model.SelectedPerson is { } detail)
+{
+	<section class="card card-body"><h2 class="h5">Person details: @detail.FullName</h2><dl class="row"><dt class="col-sm-3">Role</dt><dd class="col-sm-9">@detail.Role</dd><dt class="col-sm-3">Email / phone</dt><dd class="col-sm-9">@detail.Email / @detail.Phone</dd><dt class="col-sm-3">Status</dt><dd class="col-sm-9"><partial name="_StatusBadge" model="detail.AccountStatus" /></dd>
+	@if (detail.StudentNumber is not null) { <dt class="col-sm-3">Student number</dt><dd class="col-sm-9">@detail.StudentNumber</dd><dt class="col-sm-3">Semester / GPA</dt><dd class="col-sm-9">@detail.CurrentSemester / @detail.Gpa</dd><dt class="col-sm-3">Program ID</dt><dd class="col-sm-9">@detail.ProgramId</dd><dt class="col-sm-3">Language / CV</dt><dd class="col-sm-9">@detail.LanguageLevel / @detail.Cv</dd> }
+	@if (detail.AcademicRank is not null) { <dt class="col-sm-3">Academic rank / department ID</dt><dd class="col-sm-9">@detail.AcademicRank / @detail.DepartmentId</dd> }
+	@if (detail.ProfessorTitle is not null) { <dt class="col-sm-3">Professor title / partner department ID</dt><dd class="col-sm-9">@detail.ProfessorTitle / @detail.PartnerDepartmentId</dd> }
+	@if (detail.CompanyName is not null) { <dt class="col-sm-3">Company</dt><dd class="col-sm-9">@detail.CompanyName (@detail.Sector), @detail.Position, @detail.Location</dd> }
+	<dt class="col-sm-3">Topic provider / interviewer</dt><dd class="col-sm-9">@(detail.IsTopicProvider ? "Yes" : "No") / @detail.InterviewerRole</dd></dl></section>
+}
+@section Scripts {
+	<script>
+		// Show only the fields that belong to the chosen role. Hidden fields are disabled so they are not sent.
+		const role = document.getElementById("Input_RoleName");
+		const providerType = document.getElementById("Input_TopicProviderType");
+		function showRoleFields() {
+			const active = role.value === "Topic Provider" ? ["Topic Provider", providerType.value] : [role.value];
+			document.querySelectorAll("[data-roles]").forEach(field => {
+				const visible = field.dataset.roles.split("|").some(name => active.includes(name));
+				field.hidden = !visible;
+				field.querySelectorAll("input, select").forEach(input => input.disabled = !visible);
+			});
+		}
+		role.addEventListener("change", showRoleFields);
+		providerType.addEventListener("change", showRoleFields);
+		window.addEventListener("pageshow", showRoleFields);
+		showRoleFields();
+	</script>
+}

@@ -1,0 +1,19 @@
+@page
+@model DashboardIndexModel
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Cooperation Coordinator,Program Coordinator")]
+@{
+	ViewData["Title"] = "Dashboards";
+}
+<h1>Dashboards and reporting</h1>
+@if (User.IsInRole("Cooperation Coordinator"))
+{
+	<h2 class="h5">Partner universities</h2>
+	<table class="table table-striped"><thead><tr><th>University</th><th>Country</th><th>City</th><th>Active agreements</th><th>Opportunities</th><th>Accepted students</th><th>Visits</th><th>Research projects</th></tr></thead><tbody>@if (Model.Partners.Count == 0) { <tr><td colspan="8" class="text-muted">No partner universities yet.</td></tr> }
+@foreach (var partner in Model.Partners) { <tr><td>@partner.Name</td><td>@partner.Country</td><td>@partner.City</td><td>@partner.ActiveAgreements</td><td>@partner.Opportunities</td><td>@partner.AcceptedStudents</td><td>@partner.Visits</td><td>@partner.ResearchProjects</td></tr> }</tbody></table>
+}
+@if (User.IsInRole("Program Coordinator"))
+{
+	<h2 class="h5">Open opportunity fill rates</h2>
+	<table class="table table-striped"><thead><tr><th>Opportunity</th><th>Type</th><th>Capacity</th><th>Accepted</th><th>Fill rate</th></tr></thead><tbody>@if (Model.FillRates.Count == 0) { <tr><td colspan="5" class="text-muted">No open opportunities.</td></tr> }
+@foreach (var opportunity in Model.FillRates) { <tr><td>@opportunity.Title</td><td>@opportunity.Type</td><td>@opportunity.Capacity</td><td>@opportunity.Accepted</td><td>@opportunity.FillPercentage%</td></tr> }</tbody></table>
+}

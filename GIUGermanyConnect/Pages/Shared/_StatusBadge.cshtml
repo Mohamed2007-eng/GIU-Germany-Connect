@@ -1,0 +1,12 @@
+@model string
+@{
+	var color = Model switch
+	{
+		"Accepted" or "Active" or "Open" or "Scheduled" or "Confirmed" or "Completed" or "Passed" => "text-bg-success",
+		"Pending" or "Requested" or "Planned" => "text-bg-warning",
+		"Rejected" or "Suspended" or "Terminated" or "Cancelled" or "Failed" => "text-bg-danger",
+		"In Progress" => "text-bg-info",
+		_ => "text-bg-secondary"
+	};
+}
+@if (!string.IsNullOrWhiteSpace(Model) && Model != "-") { <span class="badge @color">@Model</span> } else { <span class="text-muted">-</span> }
