@@ -17,6 +17,26 @@ This is a university database project (Winter 2026). It is not an official GIU p
 | **Topic Provider** | Submit thesis topics and follow their applications |
 | **Company Representative** | View their profile and notifications |
 
+## Screenshots
+
+All names and data shown are made up.
+
+**Students browse opportunities and see which ones they are eligible for**
+
+![Table of open opportunities with Apply buttons for the eligible ones](docs/screenshots/opportunities.png)
+
+**Program Coordinators review applications, decide and schedule interviews**
+
+![Table of applications with status, decision and interview forms](docs/screenshots/review-applications.png)
+
+**Students follow their interviews and participations**
+
+![Tables of a student's interviews and participations with their status](docs/screenshots/interviews-participations.png)
+
+**Cooperation Coordinators compare partner universities**
+
+![Dashboard table of partner universities with agreements, students and visits](docs/screenshots/partner-dashboard.png)
+
 ## How it was built
 
 | Step | Result |
@@ -56,7 +76,7 @@ You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download) and S
 ## Project structure
 
 ```text
-docs/                  EERD and relational schema
+docs/                  EERD, relational schema and screenshots
 GIUGermanyConnect/
   Database/            SQL scripts
   Pages/               Razor Pages, grouped by feature
