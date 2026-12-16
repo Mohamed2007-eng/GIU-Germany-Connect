@@ -66,7 +66,7 @@ GIUGermanyConnect/
 
 ## Use of AI
 
-The database design, tables, data, procedures and functions were made without AI. GitHub Copilot created the first version of the website and the SQL for accounts and profile pictures. Claude Code then fixed problems, added missing features, improved the interface, changed some of the procedures, and helped prepare this repository.
+The database design, tables, data, procedures and functions were made without AI. GitHub Copilot created the first version of the website and the SQL for accounts and profile pictures. Claude Code was used to fix and improve it.
 
 ## Thanks
 
